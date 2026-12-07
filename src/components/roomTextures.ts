@@ -28,28 +28,29 @@ function finalizeTexture(
 }
 
 /**
- * Muted cream wallpaper (#d8cfc2) with a subtle warm geometric diamond/lattice motif.
+ * Luminous warm cream wallpaper (#efe8dc) with a subtle floral/geometric motif.
  */
 export function createWallpaperTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(512, 512);
 
-  // Base muted cream #d8cfc2
-  ctx.fillStyle = '#d8cfc2';
+  // Luminous warm cream base
+  ctx.fillStyle = '#efe8dc';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle vertical woven paper grain
-  ctx.fillStyle = 'rgba(130, 114, 96, 0.035)';
-  for (let x = 0; x < 512; x += 8) {
-    ctx.fillRect(x, 0, 2, 512);
+  // Very gentle paper warmth stripes
+  ctx.fillStyle = 'rgba(182, 166, 144, 0.06)';
+  for (let x = 0; x < 512; x += 16) {
+    ctx.fillRect(x, 0, 3, 512);
   }
 
-  // Delicate geometric diamond lattice
+  // Subtle geometric trellis + delicate 4-petal botanical motif
   const step = 64;
-  ctx.strokeStyle = 'rgba(145, 130, 112, 0.22)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(184, 168, 146, 0.24)';
+  ctx.lineWidth = 1.6;
 
   for (let y = -step; y <= 512 + step; y += step) {
     for (let x = -step; x <= 512 + step; x += step) {
+      // Soft diamond line
       ctx.beginPath();
       ctx.moveTo(x, y - step / 2);
       ctx.lineTo(x + step / 2, y);
@@ -58,68 +59,115 @@ export function createWallpaperTexture(): THREE.CanvasTexture {
       ctx.closePath();
       ctx.stroke();
 
-      // Tiny muted dot at diamond intersections
-      ctx.fillStyle = 'rgba(128, 113, 96, 0.25)';
+      // Tiny 4-petal floral accent inside each diamond
+      ctx.fillStyle = 'rgba(196, 178, 154, 0.28)';
+      const petals = [
+        [0, -5],
+        [5, 0],
+        [0, 5],
+        [-5, 0],
+      ];
+      for (const [px, py] of petals) {
+        ctx.beginPath();
+        ctx.arc(x + px, y + py, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(222, 208, 188, 0.5)';
       ctx.beginPath();
-      ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+      ctx.arc(x, y, 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  return finalizeTexture(canvas, 3.5, 2.5);
+  return finalizeTexture(canvas, 3.2, 2.4);
 }
 
 /**
- * Warm wooden floorboards (#7c5338) with subtle wood grain and plank seams.
+ * Vertical tongue-and-groove pastel slate-blue wainscoting (#6d89ad).
+ */
+export function createWainscotingTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(512, 512);
+
+  ctx.fillStyle = '#6d89ad';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const slatCount = 12;
+  const slatW = 512 / slatCount;
+  for (let i = 0; i < slatCount; i++) {
+    const x = i * slatW;
+    // Slight per-board tonal variation
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.045)' : 'rgba(30, 48, 72, 0.045)';
+    ctx.fillRect(x, 0, slatW, 512);
+
+    // Subtle vertical wood grain
+    ctx.strokeStyle = 'rgba(42, 62, 88, 0.07)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x + slatW * 0.35, 0);
+    ctx.lineTo(x + slatW * 0.38, 512);
+    ctx.stroke();
+
+    // Vertical beadboard groove shadow + highlight
+    ctx.fillStyle = 'rgba(42, 58, 82, 0.32)';
+    ctx.fillRect(x, 0, 2.5, 512);
+    ctx.fillStyle = 'rgba(186, 208, 234, 0.24)';
+    ctx.fillRect(x + 2.5, 0, 1.8, 512);
+  }
+
+  return finalizeTexture(canvas, 3.6, 1);
+}
+
+/**
+ * Warm honey-oak wooden floorboards (#c48e5a) — clean golden oak, never dark red.
  */
 export function createWoodFloorTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(1024, 1024);
 
-  ctx.fillStyle = '#7c5338';
+  ctx.fillStyle = '#c48e5a';
   ctx.fillRect(0, 0, 1024, 1024);
 
   const plankCount = 8;
   const plankH = 1024 / plankCount;
-  const toneOffsets = [-8, 5, -4, 9, -6, 3, -9, 6];
+  const toneOffsets = [-7, 6, -4, 8, -5, 4, -8, 6];
 
   for (let i = 0; i < plankCount; i++) {
     const y = i * plankH;
     const delta = toneOffsets[i % toneOffsets.length];
-    const r = Math.min(255, Math.max(0, 124 + delta));
-    const g = Math.min(255, Math.max(0, 83 + Math.round(delta * 0.7)));
-    const b = Math.min(255, Math.max(0, 56 + Math.round(delta * 0.5)));
+    const r = Math.min(255, Math.max(0, 196 + delta));
+    const g = Math.min(255, Math.max(0, 142 + Math.round(delta * 0.85)));
+    const b = Math.min(255, Math.max(0, 90 + Math.round(delta * 0.65)));
 
     ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
     ctx.fillRect(0, y, 1024, plankH);
 
-    // Organic longitudinal wood grain streaks
-    for (let s = 0; s < 22; s++) {
-      const sy = y + ((s * 5.7 + i * 11) % plankH);
+    // Soft honey-oak longitudinal wood grain
+    for (let s = 0; s < 18; s++) {
+      const sy = y + ((s * 6.8 + i * 13) % plankH);
       ctx.strokeStyle =
-        s % 2 === 0 ? 'rgba(54, 32, 18, 0.16)' : 'rgba(166, 118, 82, 0.12)';
-      ctx.lineWidth = 1.5 + (s % 3);
+        s % 2 === 0 ? 'rgba(130, 88, 46, 0.14)' : 'rgba(232, 194, 142, 0.16)';
+      ctx.lineWidth = 1.6 + (s % 2.5);
       ctx.beginPath();
       ctx.moveTo(0, sy);
       ctx.bezierCurveTo(
         340,
-        sy + Math.sin(i + s) * 6,
+        sy + Math.sin(i + s) * 5,
         680,
-        sy - Math.cos(i + s) * 6,
+        sy - Math.cos(i + s) * 5,
         1024,
         sy,
       );
       ctx.stroke();
     }
 
-    // Horizontal plank bevel seam
-    ctx.fillStyle = 'rgba(42, 24, 14, 0.55)';
+    // Clean warm-brown plank bevel seam
+    ctx.fillStyle = 'rgba(116, 78, 42, 0.45)';
     ctx.fillRect(0, y, 1024, 3);
-    ctx.fillStyle = 'rgba(176, 130, 92, 0.16)';
+    ctx.fillStyle = 'rgba(240, 206, 158, 0.22)';
     ctx.fillRect(0, y + 3, 1024, 2);
 
     // Staggered vertical plank end joint
-    const jointX = ((i * 317 + 180) % 860) + 80;
-    ctx.fillStyle = 'rgba(42, 24, 14, 0.5)';
+    const jointX = ((i * 317 + 190) % 840) + 90;
+    ctx.fillStyle = 'rgba(116, 78, 42, 0.42)';
     ctx.fillRect(jointX, y, 3, plankH);
   }
 
@@ -127,7 +175,7 @@ export function createWoodFloorTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Circular braided multicolor cozy rug texture.
+ * Circular braided multicolor cozy rug texture (bright, clean woven bands).
  */
 export function createBraidedRugTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(512, 512);
@@ -137,16 +185,16 @@ export function createBraidedRugTexture(): THREE.CanvasTexture {
   ctx.clearRect(0, 0, 512, 512);
 
   const bands = [
-    {r: 250, color: '#46586e'},
-    {r: 230, color: '#b55644'},
-    {r: 204, color: '#d8cfc2'},
-    {r: 184, color: '#d9a441'},
-    {r: 158, color: '#5d7263'},
-    {r: 134, color: '#b55644'},
-    {r: 110, color: '#e1d7c6'},
-    {r: 86, color: '#46586e'},
-    {r: 62, color: '#d9a441'},
-    {r: 38, color: '#a84c3c'},
+    {r: 250, color: '#5c7ca3'},
+    {r: 228, color: '#d46b56'},
+    {r: 204, color: '#f2e8d5'},
+    {r: 182, color: '#f2c438'},
+    {r: 156, color: '#70917a'},
+    {r: 132, color: '#d46b56'},
+    {r: 108, color: '#f4ecdc'},
+    {r: 84, color: '#5c7ca3'},
+    {r: 60, color: '#f2c438'},
+    {r: 36, color: '#c85e4b'},
   ];
 
   for (const band of bands) {
@@ -156,14 +204,14 @@ export function createBraidedRugTexture(): THREE.CanvasTexture {
     ctx.fill();
 
     // Braided stitch ring
-    ctx.strokeStyle = 'rgba(26, 22, 24, 0.24)';
+    ctx.strokeStyle = 'rgba(42, 34, 30, 0.2)';
     ctx.lineWidth = 3;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
     ctx.arc(cx, cy, band.r - 6, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255, 248, 235, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 250, 240, 0.28)';
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 9]);
     ctx.beginPath();
@@ -185,25 +233,20 @@ export function createBraidedRugTexture(): THREE.CanvasTexture {
 export function createPlaidValanceTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(256, 256);
 
-  // Warm cream base
-  ctx.fillStyle = '#efe7da';
+  // Clean warm cream base
+  ctx.fillStyle = '#f5eee2';
   ctx.fillRect(0, 0, 256, 256);
 
   const stripe = 32;
-  // Horizontal muted red stripes
-  ctx.fillStyle = 'rgba(168, 68, 62, 0.45)';
+  ctx.fillStyle = 'rgba(186, 82, 76, 0.42)';
   for (let y = 0; y < 256; y += stripe * 2) {
     ctx.fillRect(0, y, 256, stripe);
   }
-
-  // Vertical muted red stripes (overlaps become deeper plaid squares)
-  ctx.fillStyle = 'rgba(168, 68, 62, 0.45)';
   for (let x = 0; x < 256; x += stripe * 2) {
     ctx.fillRect(x, 0, stripe, 256);
   }
 
-  // Fine accent stitch lines
-  ctx.strokeStyle = 'rgba(115, 38, 35, 0.28)';
+  ctx.strokeStyle = 'rgba(138, 52, 48, 0.24)';
   ctx.lineWidth = 2;
   for (let i = stripe / 2; i < 256; i += stripe * 2) {
     ctx.beginPath();
@@ -221,21 +264,20 @@ export function createPlaidValanceTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Cozy ribbed knitted yellow wool texture for the sweater draped over the right chair.
+ * Bright warm yellow ribbed knit texture (#f2c438) for the draped sweater.
  */
 export function createKnitSweaterTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(256, 256);
 
-  ctx.fillStyle = '#e2b245';
+  ctx.fillStyle = '#f2c438';
   ctx.fillRect(0, 0, 256, 256);
 
-  // Ribbed knit V-stitches
   for (let x = 0; x < 256; x += 16) {
-    ctx.fillStyle = x % 32 === 0 ? 'rgba(168, 116, 24, 0.25)' : 'rgba(255, 232, 160, 0.22)';
+    ctx.fillStyle = x % 32 === 0 ? 'rgba(196, 146, 20, 0.2)' : 'rgba(255, 242, 178, 0.24)';
     ctx.fillRect(x, 0, 8, 256);
 
     for (let y = 0; y < 256; y += 14) {
-      ctx.strokeStyle = 'rgba(145, 96, 18, 0.35)';
+      ctx.strokeStyle = 'rgba(176, 128, 16, 0.3)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x + 2, y);
@@ -249,71 +291,80 @@ export function createKnitSweaterTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Round wall clock face reading cleanly at 6:00.
+ * Large stylized wall clock face with bold legible numbers 1–12 and thick hands at 6:00.
  */
 export function createClockFaceTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(512, 512);
   const cx = 256;
   const cy = 256;
 
-  // Warm cream dial
-  ctx.fillStyle = '#f6efe3';
+  // Crisp warm cream dial
+  ctx.fillStyle = '#fbf7ef';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle inner vignette ring
-  const grad = ctx.createRadialGradient(cx, cy, 140, cx, cy, 248);
-  grad.addColorStop(0, 'rgba(246, 239, 227, 0)');
-  grad.addColorStop(1, 'rgba(176, 158, 134, 0.35)');
+  // Very subtle soft edge shading
+  const grad = ctx.createRadialGradient(cx, cy, 170, cx, cy, 252);
+  grad.addColorStop(0, 'rgba(251, 247, 239, 0)');
+  grad.addColorStop(1, 'rgba(195, 180, 158, 0.28)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Outer minute track
-  ctx.strokeStyle = '#3a322d';
-  ctx.lineWidth = 6;
+  // Clean outer ring
+  ctx.strokeStyle = '#241e1c';
+  ctx.lineWidth = 8;
   ctx.beginPath();
-  ctx.arc(cx, cy, 226, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 232, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Hour markers
+  // Subtle minute dots around rim
   for (let i = 0; i < 12; i++) {
     const angle = (i * Math.PI) / 6 - Math.PI / 2;
-    const isCardinal = i % 3 === 0;
-    const rOuter = 212;
-    const rInner = isCardinal ? 176 : 190;
-
-    ctx.strokeStyle = '#241e1b';
-    ctx.lineWidth = isCardinal ? 11 : 6;
-    ctx.lineCap = 'round';
+    const rx = cx + Math.cos(angle) * 214;
+    const ry = cy + Math.sin(angle) * 214;
+    ctx.fillStyle = '#241e1c';
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(angle) * rInner, cy + Math.sin(angle) * rInner);
-    ctx.lineTo(cx + Math.cos(angle) * rOuter, cy + Math.sin(angle) * rOuter);
-    ctx.stroke();
+    ctx.arc(rx, ry, i % 3 === 0 ? 5.5 : 3.5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Minute hand pointing straight up to 12:00
-  ctx.strokeStyle = '#1a1618';
-  ctx.lineWidth = 12;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + 16);
-  ctx.lineTo(cx, cy - 154);
-  ctx.stroke();
+  // Bold legible black numbers 1 to 12
+  ctx.fillStyle = '#1a1618';
+  ctx.font = 'bold 46px "Trebuchet MS", "Arial Rounded MT Bold", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
 
-  // Hour hand pointing straight down to 6:00
+  for (let n = 1; n <= 12; n++) {
+    const angle = (n * Math.PI) / 6 - Math.PI / 2;
+    const numR = 172;
+    const nx = cx + Math.cos(angle) * numR;
+    const ny = cy + Math.sin(angle) * numR + 2;
+    ctx.fillText(String(n), nx, ny);
+  }
+
+  // Thick minute hand pointing straight up to 12:00
   ctx.strokeStyle = '#1a1618';
   ctx.lineWidth = 16;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 12);
-  ctx.lineTo(cx, cy + 112);
+  ctx.moveTo(cx, cy + 16);
+  ctx.lineTo(cx, cy - 126);
   ctx.stroke();
 
-  // Brass center pin
-  ctx.fillStyle = '#c89a45';
+  // Thick hour hand pointing straight down to 6:00
   ctx.strokeStyle = '#1a1618';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 20;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+  ctx.moveTo(cx, cy - 12);
+  ctx.lineTo(cx, cy + 94);
+  ctx.stroke();
+
+  // Center pin
+  ctx.fillStyle = '#d4a13e';
+  ctx.strokeStyle = '#1a1618';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 16, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -325,91 +376,220 @@ export function createClockFaceTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Clean illustrated SVG portrait of the old man's wife (matching the 2D character art style)
- * for the framed photo on the living room wall shelf.
+ * Soft nocturnal window backdrop (#3b486b) with blurred silhouettes of distant snowy houses and pine trees.
+ */
+export function createSnowyNightBackdropTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(512, 512);
+
+  // Soft night blue gradient (#3b486b)
+  const sky = ctx.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, '#2f3b5c');
+  sky.addColorStop(0.55, '#3b486b');
+  sky.addColorStop(1, '#506086');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft moon glow
+  const moonGlow = ctx.createRadialGradient(365, 118, 12, 365, 118, 110);
+  moonGlow.addColorStop(0, 'rgba(235, 242, 255, 0.85)');
+  moonGlow.addColorStop(0.3, 'rgba(182, 202, 240, 0.3)');
+  moonGlow.addColorStop(1, 'rgba(59, 72, 107, 0)');
+  ctx.fillStyle = moonGlow;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Distant blurred hills, snowy pine trees & cozy house silhouettes
+  ctx.save();
+  ctx.filter = 'blur(5px)';
+
+  // Far misty hill
+  ctx.fillStyle = '#4a587c';
+  ctx.beginPath();
+  ctx.moveTo(0, 390);
+  ctx.quadraticCurveTo(140, 325, 290, 365);
+  ctx.quadraticCurveTo(420, 395, 512, 340);
+  ctx.lineTo(512, 512);
+  ctx.lineTo(0, 512);
+  ctx.closePath();
+  ctx.fill();
+
+  // Soft pine silhouettes
+  const drawSoftPine = (x: number, baseY: number, w: number, h: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY - h);
+    ctx.lineTo(x + w * 0.5, baseY);
+    ctx.lineTo(x - w * 0.5, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft snow highlight on upper slopes
+    ctx.fillStyle = 'rgba(218, 229, 248, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(x, baseY - h);
+    ctx.lineTo(x + w * 0.28, baseY - h * 0.45);
+    ctx.lineTo(x - w * 0.28, baseY - h * 0.45);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  drawSoftPine(72, 415, 92, 165, '#2b3754');
+  drawSoftPine(150, 420, 74, 130, '#303d5e');
+  drawSoftPine(390, 415, 86, 155, '#2b3754');
+  drawSoftPine(462, 422, 95, 175, '#27324e');
+
+  // Distant snowy cottage silhouette #1 (left-center)
+  ctx.fillStyle = '#2d3957';
+  ctx.fillRect(195, 345, 76, 62);
+  ctx.beginPath();
+  ctx.moveTo(185, 348);
+  ctx.lineTo(233, 304);
+  ctx.lineTo(281, 348);
+  ctx.closePath();
+  ctx.fill();
+  // Snowy roof cap
+  ctx.strokeStyle = 'rgba(226, 236, 252, 0.72)';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(187, 347);
+  ctx.lineTo(233, 305);
+  ctx.lineTo(279, 347);
+  ctx.stroke();
+
+  // Distant snowy cottage silhouette #2 (right-center)
+  ctx.fillStyle = '#323f60';
+  ctx.fillRect(298, 358, 62, 52);
+  ctx.beginPath();
+  ctx.moveTo(290, 360);
+  ctx.lineTo(329, 326);
+  ctx.lineTo(368, 360);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(292, 359);
+  ctx.lineTo(329, 327);
+  ctx.lineTo(366, 359);
+  ctx.stroke();
+
+  // Warm tiny distant cottage window glows
+  ctx.fillStyle = 'rgba(255, 224, 150, 0.75)';
+  ctx.fillRect(214, 365, 14, 16);
+  ctx.fillRect(239, 365, 14, 16);
+  ctx.fillRect(321, 375, 14, 14);
+
+  // Foreground snowy drift
+  ctx.fillStyle = '#b9c8e4';
+  ctx.beginPath();
+  ctx.moveTo(0, 418);
+  ctx.quadraticCurveTo(160, 392, 310, 412);
+  ctx.quadraticCurveTo(430, 424, 512, 404);
+  ctx.lineTo(512, 512);
+  ctx.lineTo(0, 512);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Clean illustrated SVG portrait of the old man's wife:
+ * warm yellow background, curly gray hair, yellow vest, and purple blouse.
  */
 export const WIFE_PORTRAIT_SVG = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f2e6d5" />
-      <stop offset="100%" stop-color="#dfd0ba" />
+    <linearGradient id="yellowBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbe486" />
+      <stop offset="100%" stop-color="#f2cc52" />
     </linearGradient>
     <radialGradient id="cheek" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ef8a94" stop-opacity="0.8" />
-      <stop offset="100%" stop-color="#ef8a94" stop-opacity="0" />
+      <stop offset="0%" stop-color="#f0828f" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#f0828f" stop-opacity="0" />
     </radialGradient>
     <clipPath id="headClip">
-      <path d="M 120 74 C 154 74, 174 98, 174 132 C 174 166, 154 188, 120 188 C 86 188, 66 166, 66 132 C 66 98, 86 74, 120 74 Z" />
+      <path d="M 120 74 C 154 74, 174 98, 174 134 C 174 168, 154 190, 120 190 C 86 190, 66 168, 66 134 C 66 98, 86 74, 120 74 Z" />
     </clipPath>
   </defs>
 
-  <!-- Warm sepia-cream studio portrait backdrop -->
-  <rect width="240" height="300" fill="url(#bg)" />
-  <ellipse cx="120" cy="145" rx="92" ry="118" fill="#faf3e8" opacity="0.45" />
+  <!-- Warm bright yellow portrait backdrop -->
+  <rect width="240" height="300" fill="url(#yellowBg)" />
+  <ellipse cx="120" cy="148" rx="94" ry="118" fill="#fff3b8" opacity="0.45" />
 
-  <!-- Soft silver-gray bun behind head -->
-  <circle cx="120" cy="56" r="28" fill="#b4bcc8" stroke="#1a1618" stroke-width="7" />
-  <path d="M 104 48 Q 120 38 136 48" fill="none" stroke="#dde2ea" stroke-width="4" stroke-linecap="round" />
-
-  <!-- Shoulders & cozy knitted lavender-blue cardigan + pearl necklace -->
-  <path d="M 48 300 C 52 232, 82 204, 120 204 C 158 204, 188 232, 192 300 Z"
-        fill="#6e7fa0" stroke="#1a1618" stroke-width="7" stroke-linejoin="round" />
-  <path d="M 94 206 C 106 232, 134 232, 146 206 L 136 254 L 120 264 L 104 254 Z"
-        fill="#fbf8f2" stroke="#1a1618" stroke-width="5.5" stroke-linejoin="round" />
-  <!-- Pearl necklace -->
-  <g fill="#fffdf8" stroke="#1a1618" stroke-width="3">
-    <circle cx="96" cy="216" r="5" />
-    <circle cx="107" cy="224" r="5.2" />
-    <circle cx="120" cy="227" r="5.5" />
-    <circle cx="133" cy="224" r="5.2" />
-    <circle cx="144" cy="216" r="5" />
+  <!-- Curly gray hair cloud behind & around head -->
+  <g fill="#aeb6c2" stroke="#1a1618" stroke-width="7" stroke-linejoin="round">
+    <circle cx="84" cy="78" r="24" />
+    <circle cx="120" cy="64" r="28" />
+    <circle cx="156" cy="78" r="24" />
+    <circle cx="62" cy="112" r="24" />
+    <circle cx="178" cy="112" r="24" />
+    <circle cx="60" cy="148" r="23" />
+    <circle cx="180" cy="148" r="23" />
+    <circle cx="72" cy="176" r="20" />
+    <circle cx="168" cy="176" r="20" />
   </g>
+  <!-- Soft curl highlight arcs -->
+  <g fill="none" stroke="#dce2ea" stroke-width="4" stroke-linecap="round">
+    <path d="M 106 50 Q 120 42 134 50" />
+    <path d="M 52 104 Q 58 94 68 98" />
+    <path d="M 172 98 Q 182 94 188 104" />
+  </g>
+
+  <!-- Purple blouse shoulders & sleeves -->
+  <path d="M 42 300 C 46 232, 78 204, 120 204 C 162 204, 194 232, 198 300 Z"
+        fill="#8d5ea8" stroke="#1a1618" stroke-width="7" stroke-linejoin="round" />
+
+  <!-- Yellow vest layered over the purple blouse -->
+  <path d="M 74 208 C 82 238, 100 256, 120 264 C 140 256, 158 238, 166 208 L 182 300 L 58 300 Z"
+        fill="#f0c13c" stroke="#1a1618" stroke-width="7" stroke-linejoin="round" />
+  <!-- Vest center placket & buttons -->
+  <line x1="120" y1="264" x2="120" y2="300" stroke="#1a1618" stroke-width="5" />
+  <circle cx="120" cy="278" r="4.5" fill="#7a5414" stroke="#1a1618" stroke-width="2.5" />
+
+  <!-- Purple blouse rounded collar -->
+  <path d="M 96 204 C 102 222, 114 230, 120 226 C 126 230, 138 222, 144 204"
+        fill="#a372bf" stroke="#1a1618" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
 
   <!-- Neck -->
-  <rect x="108" y="180" width="24" height="30" rx="10" fill="#fdfbf7" stroke="#1a1618" stroke-width="6.5" />
-
-  <!-- Back hair volume -->
-  <path d="M 60 124 C 54 156, 66 184, 88 188 L 152 188 C 174 184, 186 156, 180 124 C 174 86, 152 68, 120 68 C 88 68, 66 86, 60 124 Z"
-        fill="#aeb7c4" stroke="#1a1618" stroke-width="7" stroke-linejoin="round" />
+  <rect x="108" y="182" width="24" height="28" rx="10" fill="#fdfbf7" stroke="#1a1618" stroke-width="6.5" />
 
   <!-- Warm cream head with cel-shading -->
-  <path d="M 120 74 C 154 74, 174 98, 174 132 C 174 166, 154 188, 120 188 C 86 188, 66 166, 66 132 C 66 98, 86 74, 120 74 Z"
+  <path d="M 120 74 C 154 74, 174 98, 174 134 C 174 168, 154 190, 120 190 C 86 190, 66 168, 66 134 C 66 98, 86 74, 120 74 Z"
         fill="#fdfbf7" />
   <g clip-path="url(#headClip)">
-    <path d="M 156 74 C 168 106, 166 154, 142 178 C 122 192, 92 190, 72 176 L 82 200 L 184 200 L 184 74 Z"
+    <path d="M 156 74 C 168 106, 166 156, 142 180 C 122 194, 92 192, 72 178 L 82 202 L 184 202 L 184 74 Z"
           fill="#ebe0cf" opacity="0.82" />
-    <ellipse cx="90" cy="149" rx="15" ry="9" fill="url(#cheek)" />
-    <ellipse cx="150" cy="149" rx="15" ry="9" fill="url(#cheek)" />
+    <ellipse cx="90" cy="150" rx="15" ry="9" fill="url(#cheek)" />
+    <ellipse cx="150" cy="150" rx="15" ry="9" fill="url(#cheek)" />
   </g>
-  <path d="M 120 74 C 154 74, 174 98, 174 132 C 174 166, 154 188, 120 188 C 86 188, 66 166, 66 132 C 66 98, 86 74, 120 74 Z"
+  <path d="M 120 74 C 154 74, 174 98, 174 134 C 174 168, 154 190, 120 190 C 86 190, 66 168, 66 134 C 66 98, 86 74, 120 74 Z"
         fill="none" stroke="#1a1618" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Soft parted silver-gray bangs -->
-  <path d="M 65 124 C 74 94, 98 84, 120 96 C 110 74, 82 70, 65 100 Z"
-        fill="#c2cad5" stroke="#1a1618" stroke-width="6.5" stroke-linejoin="round" />
-  <path d="M 175 124 C 166 94, 142 84, 120 96 C 130 74, 158 70, 175 100 Z"
-        fill="#b4bcc8" stroke="#1a1618" stroke-width="6.5" stroke-linejoin="round" />
+  <!-- Curly gray bangs overlapping forehead -->
+  <path d="M 68 118 C 76 86, 102 74, 120 92 C 138 74, 164 86, 172 118 C 156 100, 138 98, 120 106 C 102 98, 84 100, 68 118 Z"
+        fill="#c2cad6" stroke="#1a1618" stroke-width="6.5" stroke-linejoin="round" />
 
   <!-- Round vintage glasses -->
-  <g stroke="#b88b3b" stroke-width="4.5" fill="rgba(255,255,255,0.22)">
-    <circle cx="98" cy="133" r="16" />
-    <circle cx="142" cy="133" r="16" />
-    <path d="M 114 133 Q 120 129 126 133" fill="none" />
+  <g stroke="#a87c32" stroke-width="4.5" fill="rgba(255,255,255,0.25)">
+    <circle cx="98" cy="135" r="15.5" />
+    <circle cx="142" cy="135" r="15.5" />
+    <path d="M 113.5 135 Q 120 131 126.5 135" fill="none" />
   </g>
 
   <!-- Kind smiling eyes -->
-  <ellipse cx="98" cy="134" rx="5.2" ry="6.4" fill="#1a1618" />
-  <circle cx="96" cy="131.5" r="2" fill="#ffffff" />
-  <ellipse cx="142" cy="134" rx="5.2" ry="6.4" fill="#1a1618" />
-  <circle cx="140" cy="131.5" r="2" fill="#ffffff" />
+  <ellipse cx="98" cy="136" rx="5.2" ry="6.5" fill="#1a1618" />
+  <circle cx="96" cy="133.5" r="2" fill="#ffffff" />
+  <ellipse cx="142" cy="136" rx="5.2" ry="6.5" fill="#1a1618" />
+  <circle cx="140" cy="133.5" r="2" fill="#ffffff" />
 
-  <!-- Gentle smile -->
-  <path d="M 105 159 C 113 169, 127 169, 135 159"
-        fill="none" stroke="#1a1618" stroke-width="5.5" stroke-linecap="round" />
-
-  <!-- Warm portrait matte border -->
-  <rect x="6" y="6" width="228" height="288" fill="none" stroke="#c8b69c" stroke-width="10" />
+  <!-- Warm smile -->
+  <path d="M 104 160 C 113 171, 127 171, 136 160"
+        fill="none" stroke="#1a1618" stroke-width="5.8" stroke-linecap="round" />
 </svg>
 `.trim();
 
